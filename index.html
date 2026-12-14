@@ -314,6 +314,13 @@ async function draw() {
     return;
   }
 
+　if (data.status !== "ok") {
+  resultText.textContent = "抽選処理に失敗しました。";
+  resultText.style.display = "block";
+  console.error("抽選エラー:", data);
+  return;
+}
+  
   lotteryId = data.lotteryId;
   let message = '<span class="result-text">＼ '+data.result+' ／</span><br>'+
                 '<span class="prize-text">'+data.prize+'</span>';
