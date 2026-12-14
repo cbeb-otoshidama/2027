@@ -234,10 +234,19 @@
       #popupContent input { width:70%; font-size:14px; }
     }
 
+    /* 景品名の改行設定：PC・スマホ共通 */
     #resultText .prize-text {
      white-space: pre-line;
      display: block;
     }
+
+   /* スマートフォンの景品名表示 */
+   @media (max-width: 480px) {
+   #resultText .prize-text {
+    font-size: 20px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+   }
     
   </style>
 </head>
