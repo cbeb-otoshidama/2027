@@ -300,6 +300,7 @@ async function draw() {
   });
 
   const data = await fetchPromise;
+  console.log("GASからの返却データ:", data);
 
   if (data.status === "already") {
     alert("参加済みです。\nおひとり様1回までとなります。");
