@@ -240,12 +240,137 @@
 <h2>COMBRIDGE&EB<br>お年玉くじ</h2>
 
 <p id="noticeText" class="notice">
-  お年玉くじは終了しました
+  おひとり様1回のみご参加いただけます<br>
+  新年の運試しに奮ってご参加ください！
 </p>
+  
+<input id="name" type="text" placeholder="お名前を入力してください"><br>
+<button id="drawButton" onclick="draw()">くじを引く</button>
+<p id="resultText"></p>
 
 <div id="box">
   <img src="box_icon.png" class="box-icon">
 </div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwumwjQ2R7sa80IkXm17-CNaPtYefU4Lwlx1VKtMusly_H35tEAinsWLQkEIadARnOA/exec";
+let lotteryId = "";
+
+// ===== ブラウザUUID（clientId） =====
+function getClientId() {
+  let id = localStorage.getItem("clientId");
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem("clientId", id);
+  }
+  return id;
+}
+
+const clientId = getClientId();
+
+async function draw() {
+  const name = document.getElementById("name").value;
+  if(!name){ alert("お名前を入力してください"); return; }
+
+  document.getElementById("noticeText").style.display = "none";
+  document.getElementById("drawButton").style.display = "none";
+  document.getElementById("name").style.display = "none";
+
+  const box = document.getElementById("box");
+  const resultText = document.getElementById("resultText");
+  resultText.style.display = "none";
+
+  box.classList.add("shake");
+
+  const fetchPromise = fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({
+    mode: "draw",
+    name,
+    clientId
+    })
+  }).then(res => res.json());
+  
+  await new Promise(resolve=>{
+    box.addEventListener("animationend", function handler(){
+      box.classList.remove("shake");
+      box.removeEventListener("animationend", handler);
+      resolve();
+    });
+  });
+
+  const data = await fetchPromise;
+
+  if (data.status === "already") {
+    alert("参加済みです。\nおひとり様1回までとなります。");
+    return;
+  }
+  
+  if(data.status==="empty"){
+    setTimeout(()=>{ 
+      resultText.innerHTML = '<span class="result-text">くじがありません</span>'; 
+      resultText.style.display="block";
+    },400); 
+    return;
+  }
+
+  lotteryId = data.lotteryId;
+  let message = '<span class="result-text">＼ '+data.result+' ／</span><br>'+
+                '<span class="prize-text">'+data.prize+'</span>';
+
+  if(data.result==="はずれ"){
+    message += "<span style='font-size:24px; display:block; margin-top:4px;'>本年もどうぞよろしくお願いします</span>";
+  }
+  if(data.result==="あたり"){
+    message += '<div class="info-text">ポップアップが表示されない場合は<a href="mailto:cbeb_info@cb-eb.co.jp?subject=お年玉くじ%20当選連絡&body=後日担当者よりご連絡いたします。会社名・お名前を入力のうえ、送信してください。" class="mail-link">info</a>へご連絡ください</div>';
+  }
+
+  resultText.innerHTML = message;
+  resultText.style.display = "block";
+
+  if(data.result==="あたり"){
+    setTimeout(()=>{ document.getElementById("popupOverlay").style.display="flex"; },2300);
+  }
+}
+</script>
+
+<!-- ポップアップ -->
+<div id="popupOverlay">
+  <div id="popupContent">
+    <div id="popupForm">
+      <h3 style="color:#d00000; margin-top:0;">当選おめでとうございます 🎉</h3>
+      <p style="font-size:14px; margin-bottom:10px;">後日担当者よりご連絡いたします<br>メールアドレスをご入力ください</p>
+      <input id="email" type="email" placeholder="メールアドレス"><br>
+      <button onclick="sendEmail()">登録</button>
+    </div>
+    <div id="popupComplete" style="display:none;">
+      <h3 style="color:#d00000; margin-top:0;">✔ 登録完了</h3>
+      <p style="font-size:15px;">メールアドレスの登録が完了しました</p>
+    </div>
+  </div>
+</div>
+
+<script>
+async function sendEmail(){
+  const email = document.getElementById("email").value;
+  const btn = document.querySelector("#popupForm button");
+  if(!email){ alert("メールアドレスを入力してください"); return; }
+
+  btn.disabled=true; btn.innerText="登録中..."; btn.classList.add("disabled");
+
+  await fetch(API_URL, { method:"POST", body:JSON.stringify({mode:"saveEmail", lotteryId, email}) });
+
+  document.getElementById("popupForm").style.display="none";
+  document.getElementById("popupComplete").style.display="block";
+
+  setTimeout(()=>{
+    document.getElementById("popupOverlay").style.display="none";
+    btn.disabled=false; btn.innerText="登録"; btn.classList.remove("disabled");
+    document.getElementById("popupForm").style.display="block";
+    document.getElementById("popupComplete").style.display="none";
+  },2500);
+}
+</script>
 
 </body>
 </html>
