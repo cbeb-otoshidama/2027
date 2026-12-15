@@ -323,7 +323,13 @@
     font-size: 42px;
   }
   }
-  
+
+ /* はずれの文字の下に余白を追加 */
+ #resultText .lose-text {
+   display: inline-block;
+   margin-bottom: 20px;
+ }
+    
   </style>
 </head>
 
@@ -436,8 +442,9 @@ const prizeName = prizeParts.length > 1
   : prizeParts[0].trim();
 
 let message =
-  '<span class="result-text">＼ ' +
-  escapeHtml(data.result) + ' ／</span><br>';
+  '<span class="result-text' +
+  (data.result === "はずれ" ? " lose-text" : "") +
+  '">＼ ' + escapeHtml(data.result) + ' ／</span><br>';
 
   if (catchCopy) {
    message += '<span class="catch-copy">' +
