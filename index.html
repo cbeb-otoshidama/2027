@@ -234,19 +234,40 @@
       #popupContent input { width:70%; font-size:14px; }
     }
 
-    /* 景品名の改行設定：PC・スマホ共通 */
-    #resultText .prize-text {
-     white-space: pre-line;
+    /* キャッチコピー：PC・スマホ共通 */
+    #resultText .catch-copy {
      display: block;
-    }
+     font-size: 18px;
+     font-weight: bold;
+     line-height: 1.4;
+     margin-top: 12px;
+     margin-bottom: 8px;
+     white-space: pre-line;
+     text-shadow: none;
+   }
 
-   /* スマートフォンの景品名表示 */
-   @media (max-width: 480px) {
+   /* 賞品名：PC・スマホ共通 */
    #resultText .prize-text {
+    display: block;
+    font-size: 26px;
+    line-height: 1.4;
+    white-space: pre-line;
+   }
+
+   /* スマートフォン用 */
+   @media (max-width: 480px) {
+   #resultText .catch-copy {
+    font-size: 14px;
+    margin-top: 8px;
+    margin-bottom: 6px;
+  }
+
+  #resultText .prize-text {
     font-size: 20px;
     line-height: 1.4;
     margin-bottom: 8px;
-   }
+  }
+  }
     
   </style>
 </head>
@@ -338,8 +359,38 @@ async function draw() {
 }
   
   lotteryId = data.lotteryId;
-  let message = '<span class="result-text">＼ '+data.result+' ／</span><br>'+
-                '<span class="prize-text">'+data.prize+'</span>';
+  // HTMLとして解釈されないようにする
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// キャッチコピーと賞品名を分割
+const prizeParts = String(data.prize ?? "").split("|");
+
+const catchCopy = prizeParts.length > 1
+  ? prizeParts[0].trim()
+  : "";
+
+const prizeName = prizeParts.length > 1
+  ? prizeParts.slice(1).join("|").trim()
+  : prizeParts[0].trim();
+
+let message =
+  '<span class="result-text">＼ ' +
+  escapeHtml(data.result) + ' ／</span><br>';
+
+  if (catchCopy) {
+   message += '<span class="catch-copy">' +
+             escapeHtml(catchCopy) + '</span>';
+ }
+
+   message += '<span class="prize-text">' +
+           escapeHtml(prizeName) + '</span>';
 
   if(data.result==="はずれ"){
     message += "<span style='font-size:24px; display:block; margin-top:4px;'>本年もどうぞよろしくお願いします</span>";
