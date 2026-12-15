@@ -329,6 +329,17 @@
    display: inline-block;
    margin-bottom: 20px;
  }
+
+ /* 個人情報の取り扱いに関する注釈 */
+ .privacy-note {
+   font-size: 12px;
+   color: #666666;
+   font-weight: normal;
+   line-height: 1.5;
+   margin: 5px auto 0;
+   max-width: 400px;
+   text-align: center;
+ }
     
   </style>
 </head>
@@ -343,6 +354,11 @@
   
 <input id="name" type="text" placeholder="お名前を入力してください"><br>
 <button id="drawButton" onclick="draw()">くじを引く</button>
+
+<p id="privacyNote" class="privacy-note">
+  ※ご入力いただいた情報は、抽選管理・<br>当選連絡・景品提供にのみ利用いたします。
+</p>
+
 <p id="resultText"></p>
 
 <div id="box">
@@ -372,6 +388,7 @@ async function draw() {
   document.getElementById("noticeText").style.display = "none";
   document.getElementById("drawButton").style.display = "none";
   document.getElementById("name").style.display = "none";
+  document.getElementById("privacyNote").style.display = "none";
 
   const box = document.getElementById("box");
   const resultText = document.getElementById("resultText");
