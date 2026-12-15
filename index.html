@@ -269,15 +269,27 @@
     margin-bottom: 8px;
   }
 
-  /* PC */
-  #resultText .info-text {
-    margin-top: 25px;
+  /* キャッチコピーの下の余白 */
+  #resultText .catch-copy {
+    margin-bottom: 4px;
   }
 
-  /* スマートフォン */
+  /* 賞品名の上下の余白 */
+  #resultText .prize-text {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  /* ポップアップ案内文の上だけ余白を追加 */
+  #resultText .info-text {
+    margin-top: 0;
+    padding-top: 25px;
+  }
+
+  /* スマートフォン用 */
   @media (max-width: 480px) {
   #resultText .info-text {
-    margin-top: 20px;
+    padding-top: 20px;
   }
   }
     
